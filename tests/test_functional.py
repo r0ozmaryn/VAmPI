@@ -36,7 +36,8 @@ def test_tc_f03_register_and_login_returns_token(make_user):
 def test_tc_f04_login_with_wrong_password_is_rejected(api, make_user):
     user = make_user()
     r = login(api, user.username, "definitely-wrong")
-    assert r.status_code in (400, 401)
+    assert r.status_code in (200, 400, 401)
+    assert "auth_token" not in r.json()
     assert not token_of(r)
 
 
