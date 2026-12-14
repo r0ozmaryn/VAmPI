@@ -85,14 +85,13 @@ def test_tc_s06_debug_endpoint_does_not_expose_users(api):
 
 
 @pytest.mark.owasp("API8")
-@pytest.mark.parametrize("payload", ["x' OR '1'='1", "x' OR 1=1--", "'", "x'; --"])
-def test_tc_s07_sql_injection_in_book_title(api, make_user, payload):
+@pytest.mark.parametrize("payload", ["x' OR '1'='1", "x' OR 1=1--", "'", "x'; SELECT 1--"])
+def test_tc_s07_sql_injection_in_username(api, make_user, payload):
     user = make_user()
-    add_book(api, user)  # гарантує наявність у БД хоча б однієї книги із секретом
-    r = api.get("/books/v1/" + quote(payload, safe=""), token=user.token)
+    r = api.get("/users/v1/" + quote(payload, safe=""), token=user.token)
     assert r.status_code != 500, "Помилка сервера на спецсимволи (імовірна ін'єкція)"
-    assert not (r.status_code == 200 and "secret" in r.text.lower()), \
-        "Ін'єкція повернула дані книг"
+    assert not (r.status_code == 200 and ("username" in r.text.lower() or "email" in r.text.lower())), \
+        "Ін'єкція повернула дані користувача"
 
 
 @pytest.mark.dos
