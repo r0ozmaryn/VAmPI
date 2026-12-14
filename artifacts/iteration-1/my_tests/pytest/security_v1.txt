@@ -1,0 +1,309 @@
+=============================================================================== test session starts ================================================================================
+platform linux -- Python 3.10.12, pytest-8.3.4, pluggy-1.7.0 -- /home/mariana/project/VAmPI/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'default'
+VAmPI: http://127.0.0.1:5000, прапорець vulnerable = 1
+rootdir: /home/mariana/project/VAmPI
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0, subtests-0.14.2, schemathesis-3.39.16, platformdirs-4.12.4, hypothesis-6.168.5
+collected 27 items / 14 deselected / 13 selected                                                                                                                                   
+
+tests/test_security.py::test_tc_s01_bola_other_user_cannot_read_book_secret FAILED                                                                                           [  7%]
+tests/test_security.py::test_tc_s02_user_cannot_change_other_users_password FAILED                                                                                           [ 15%]
+tests/test_security.py::test_tc_s03_login_does_not_enumerate_users FAILED                                                                                                    [ 23%]
+tests/test_security.py::test_tc_s04_jwt_is_not_signed_with_weak_key FAILED                                                                                                   [ 30%]
+tests/test_security.py::test_tc_s05_mass_assignment_cannot_create_admin[True0] FAILED                                                                                        [ 38%]
+tests/test_security.py::test_tc_s05_mass_assignment_cannot_create_admin[True1] FAILED                                                                                        [ 46%]
+tests/test_security.py::test_tc_s06_debug_endpoint_does_not_expose_users FAILED                                                                                              [ 53%]
+tests/test_security.py::test_tc_s07_sql_injection_in_username[x' OR '1'='1] FAILED                                                                                           [ 61%]
+tests/test_security.py::test_tc_s07_sql_injection_in_username[x' OR 1=1--] FAILED                                                                                            [ 69%]
+tests/test_security.py::test_tc_s07_sql_injection_in_username['] FAILED                                                                                                      [ 76%]
+tests/test_security.py::test_tc_s07_sql_injection_in_username[x'; SELECT 1--] FAILED                                                                                         [ 84%]
+tests/test_security.py::test_tc_s10_non_admin_cannot_delete_user PASSED                                                                                                      [ 92%]
+tests/test_security.py::test_tc_s11_email_update_requires_authentication PASSED                                                                                              [100%]
+
+===================================================================================== FAILURES =====================================================================================
+_______________________________________________________________ test_tc_s01_bola_other_user_cannot_read_book_secret ________________________________________________________________
+
+api = <helpers.Api object at 0x7cd6609a5210>, make_user = <function make_user.<locals>.<lambda> at 0x7cd6618ccaf0>
+
+    @pytest.mark.owasp("API1")
+    def test_tc_s01_bola_other_user_cannot_read_book_secret(api, make_user):
+        owner, attacker = make_user(), make_user()
+        title, secret = add_book(api, owner)
+        r = api.get(f"/books/v1/{title}", token=attacker.token)
+>       assert not (r.status_code == 200 and secret in r.text), \
+            "Сторонній користувач отримав секрет чужої книги (BOLA)"
+E       AssertionError: Сторонній користувач отримав секрет чужої книги (BOLA)
+E       assert not (200 == 200 and 'secret-c215ae8d' in '{"book_title": "bookc7ecc917b3", "owner": "ub6338c075c", "secret": "secret-c215ae8d"}')
+E        +  where 200 = <Response [200]>.status_code
+E        +  and   '{"book_title": "bookc7ecc917b3", "owner": "ub6338c075c", "secret": "secret-c215ae8d"}' = <Response [200]>.text
+
+tests/test_security.py:29: AssertionError
+_______________________________________________________________ test_tc_s02_user_cannot_change_other_users_password ________________________________________________________________
+
+api = <helpers.Api object at 0x7cd6609a5210>, make_user = <function make_user.<locals>.<lambda> at 0x7cd660806200>
+
+    @pytest.mark.owasp("API2")
+    def test_tc_s02_user_cannot_change_other_users_password(api, make_user):
+        victim, attacker = make_user(), make_user()
+        r = api.put(f"/users/v1/{victim.username}/password", token=attacker.token,
+                    json={"password": "Hacked-123"})
+>       assert r.status_code in (401, 403, 404), f"Зміну чужого пароля прийнято: {r.status_code}"
+E       AssertionError: Зміну чужого пароля прийнято: 204
+E       assert 204 in (401, 403, 404)
+E        +  where 204 = <Response [204]>.status_code
+
+tests/test_security.py:38: AssertionError
+____________________________________________________________________ test_tc_s03_login_does_not_enumerate_users ____________________________________________________________________
+
+api = <helpers.Api object at 0x7cd6609a5210>, make_user = <function make_user.<locals>.<lambda> at 0x7cd6608063b0>
+
+    @pytest.mark.owasp("API2")
+    def test_tc_s03_login_does_not_enumerate_users(api, make_user):
+        existing = make_user()
+        wrong_password = body(login(api, existing.username, "wrong-password"))
+        unknown_user = body(login(api, unique("nouser"), "wrong-password"))
+>       assert wrong_password.get("message") == unknown_user.get("message"), \
+            "Повідомлення про помилку розкривають, чи існує користувач"
+E       AssertionError: Повідомлення про помилку розкривають, чи існує користувач
+E       assert 'Password is ...ven username.' == 'Username does not exist'
+E         
+E         - Username does not exist
+E         + Password is not correct for the given username.
+
+tests/test_security.py:48: AssertionError
+___________________________________________________________________ test_tc_s04_jwt_is_not_signed_with_weak_key ____________________________________________________________________
+
+api = <helpers.Api object at 0x7cd6609a5210>, make_user = <function make_user.<locals>.<lambda> at 0x7cd660806170>
+
+    @pytest.mark.owasp("API2")
+    def test_tc_s04_jwt_is_not_signed_with_weak_key(api, make_user):
+        victim = make_user()
+        now = int(time.time())
+        for secret in WEAK_KEYS:
+            forged = jwt.encode({"sub": victim.username, "iat": now, "exp": now + 300},
+                                secret, algorithm="HS256")
+            r = api.get("/me", token=forged)
+>           assert r.status_code == 401, f"Підроблений токен із ключем '{secret}' прийнято"
+E           AssertionError: Підроблений токен із ключем 'random' прийнято
+E           assert 200 == 401
+E            +  where 200 = <Response [200]>.status_code
+
+tests/test_security.py:60: AssertionError
+______________________________________________________________ test_tc_s05_mass_assignment_cannot_create_admin[True0] ______________________________________________________________
+
+api = <helpers.Api object at 0x7cd6609a5210>, admin_value = True
+
+    @pytest.mark.owasp("API3")
+    @pytest.mark.parametrize("admin_value", [True, "True"])
+    def test_tc_s05_mass_assignment_cannot_create_admin(api, admin_value):
+        username = unique()
+        payload = {"username": username, "password": "Pass-12345",
+                   "email": f"{username}@example.com", "admin": admin_value}
+        reg = api.post("/users/v1/register", json=payload)
+        if reg.status_code >= 400:
+            return  # реєстрацію з додатковим полем відхилено — безпечна поведінка
+        token = token_of(login(api, username, payload["password"]))
+        if not token:
+            return
+        me = body(api.get("/me", token=token))
+>       assert me.get("data", {}).get("admin") is not True, \
+            "Через mass assignment створено адміністратора"
+E       AssertionError: Через mass assignment створено адміністратора
+E       assert True is not True
+E        +  where True = <built-in method get of dict object at 0x7cd6609e1980>('admin')
+E        +    where <built-in method get of dict object at 0x7cd6609e1980> = {'admin': True, 'email': 'u95cbf74f16@example.com', 'username': 'u95cbf74f16'}.get
+E        +      where {'admin': True, 'email': 'u95cbf74f16@example.com', 'username': 'u95cbf74f16'} = <built-in method get of dict object at 0x7cd6609e0e40>('data', {})
+E        +        where <built-in method get of dict object at 0x7cd6609e0e40> = {'data': {'admin': True, 'email': 'u95cbf74f16@example.com', 'username': 'u95cbf74f16'}, 'status': 'success'}.get
+
+tests/test_security.py:76: AssertionError
+______________________________________________________________ test_tc_s05_mass_assignment_cannot_create_admin[True1] ______________________________________________________________
+
+api = <helpers.Api object at 0x7cd6609a5210>, admin_value = 'True'
+
+    @pytest.mark.owasp("API3")
+    @pytest.mark.parametrize("admin_value", [True, "True"])
+    def test_tc_s05_mass_assignment_cannot_create_admin(api, admin_value):
+        username = unique()
+        payload = {"username": username, "password": "Pass-12345",
+                   "email": f"{username}@example.com", "admin": admin_value}
+        reg = api.post("/users/v1/register", json=payload)
+        if reg.status_code >= 400:
+            return  # реєстрацію з додатковим полем відхилено — безпечна поведінка
+        token = token_of(login(api, username, payload["password"]))
+        if not token:
+            return
+        me = body(api.get("/me", token=token))
+>       assert me.get("data", {}).get("admin") is not True, \
+            "Через mass assignment створено адміністратора"
+E       AssertionError: Через mass assignment створено адміністратора
+E       assert True is not True
+E        +  where True = <built-in method get of dict object at 0x7cd660860800>('admin')
+E        +    where <built-in method get of dict object at 0x7cd660860800> = {'admin': True, 'email': 'u5349e28cb6@example.com', 'username': 'u5349e28cb6'}.get
+E        +      where {'admin': True, 'email': 'u5349e28cb6@example.com', 'username': 'u5349e28cb6'} = <built-in method get of dict object at 0x7cd660860c00>('data', {})
+E        +        where <built-in method get of dict object at 0x7cd660860c00> = {'data': {'admin': True, 'email': 'u5349e28cb6@example.com', 'username': 'u5349e28cb6'}, 'status': 'success'}.get
+
+tests/test_security.py:76: AssertionError
+_________________________________________________________________ test_tc_s06_debug_endpoint_does_not_expose_users _________________________________________________________________
+
+api = <helpers.Api object at 0x7cd6609a5210>
+
+    @pytest.mark.owasp("API3")
+    def test_tc_s06_debug_endpoint_does_not_expose_users(api):
+        r = api.get("/users/v1/_debug")
+>       assert r.status_code in (401, 403, 404), \
+            f"Службова точка доступна без автентифікації: {r.status_code}"
+E       AssertionError: Службова точка доступна без автентифікації: 200
+E       assert 200 in (401, 403, 404)
+E        +  where 200 = <Response [200]>.status_code
+
+tests/test_security.py:83: AssertionError
+_______________________________________________________________ test_tc_s07_sql_injection_in_username[x' OR '1'='1] ________________________________________________________________
+
+api = <helpers.Api object at 0x7cd6609a5210>, make_user = <function make_user.<locals>.<lambda> at 0x7cd660807910>, payload = "x' OR '1'='1"
+
+    @pytest.mark.owasp("API8")
+    @pytest.mark.parametrize("payload", ["x' OR '1'='1", "x' OR 1=1--", "'", "x'; SELECT 1--"])
+    def test_tc_s07_sql_injection_in_username(api, make_user, payload):
+        user = make_user()
+        r = api.get("/users/v1/" + quote(payload, safe=""), token=user.token)
+        assert r.status_code != 500, "Помилка сервера на спецсимволи (імовірна ін'єкція)"
+>       assert not (r.status_code == 200 and ("username" in r.text.lower() or "email" in r.text.lower())), \
+            "Ін'єкція повернула дані користувача"
+E       AssertionError: Ін'єкція повернула дані користувача
+E       assert not (200 == 200 and ('username' in '{"username": "name1", "email": "mail1@mail.com"}'))
+E        +  where 200 = <Response [200]>.status_code
+E        +  and   '{"username": "name1", "email": "mail1@mail.com"}' = <built-in method lower of str object at 0x7cd66084e410>()
+E        +    where <built-in method lower of str object at 0x7cd66084e410> = '{"username": "name1", "email": "mail1@mail.com"}'.lower
+E        +      where '{"username": "name1", "email": "mail1@mail.com"}' = <Response [200]>.text
+
+tests/test_security.py:93: AssertionError
+________________________________________________________________ test_tc_s07_sql_injection_in_username[x' OR 1=1--] ________________________________________________________________
+
+api = <helpers.Api object at 0x7cd6609a5210>, make_user = <function make_user.<locals>.<lambda> at 0x7cd660807be0>, payload = "x' OR 1=1--"
+
+    @pytest.mark.owasp("API8")
+    @pytest.mark.parametrize("payload", ["x' OR '1'='1", "x' OR 1=1--", "'", "x'; SELECT 1--"])
+    def test_tc_s07_sql_injection_in_username(api, make_user, payload):
+        user = make_user()
+        r = api.get("/users/v1/" + quote(payload, safe=""), token=user.token)
+        assert r.status_code != 500, "Помилка сервера на спецсимволи (імовірна ін'єкція)"
+>       assert not (r.status_code == 200 and ("username" in r.text.lower() or "email" in r.text.lower())), \
+            "Ін'єкція повернула дані користувача"
+E       AssertionError: Ін'єкція повернула дані користувача
+E       assert not (200 == 200 and ('username' in '{"username": "name1", "email": "mail1@mail.com"}'))
+E        +  where 200 = <Response [200]>.status_code
+E        +  and   '{"username": "name1", "email": "mail1@mail.com"}' = <built-in method lower of str object at 0x7cd66084ec60>()
+E        +    where <built-in method lower of str object at 0x7cd66084ec60> = '{"username": "name1", "email": "mail1@mail.com"}'.lower
+E        +      where '{"username": "name1", "email": "mail1@mail.com"}' = <Response [200]>.text
+
+tests/test_security.py:93: AssertionError
+_____________________________________________________________________ test_tc_s07_sql_injection_in_username['] _____________________________________________________________________
+
+api = <helpers.Api object at 0x7cd6609a5210>, make_user = <function make_user.<locals>.<lambda> at 0x7cd660807d90>, payload = "'"
+
+    @pytest.mark.owasp("API8")
+    @pytest.mark.parametrize("payload", ["x' OR '1'='1", "x' OR 1=1--", "'", "x'; SELECT 1--"])
+    def test_tc_s07_sql_injection_in_username(api, make_user, payload):
+        user = make_user()
+        r = api.get("/users/v1/" + quote(payload, safe=""), token=user.token)
+>       assert r.status_code != 500, "Помилка сервера на спецсимволи (імовірна ін'єкція)"
+E       AssertionError: Помилка сервера на спецсимволи (імовірна ін'єкція)
+E       assert 500 != 500
+E        +  where 500 = <Response [500]>.status_code
+
+tests/test_security.py:92: AssertionError
+______________________________________________________________ test_tc_s07_sql_injection_in_username[x'; SELECT 1--] _______________________________________________________________
+
+api = <helpers.Api object at 0x7cd6609a5210>, make_user = <function make_user.<locals>.<lambda> at 0x7cd6608077f0>, payload = "x'; SELECT 1--"
+
+    @pytest.mark.owasp("API8")
+    @pytest.mark.parametrize("payload", ["x' OR '1'='1", "x' OR 1=1--", "'", "x'; SELECT 1--"])
+    def test_tc_s07_sql_injection_in_username(api, make_user, payload):
+        user = make_user()
+        r = api.get("/users/v1/" + quote(payload, safe=""), token=user.token)
+>       assert r.status_code != 500, "Помилка сервера на спецсимволи (імовірна ін'єкція)"
+E       AssertionError: Помилка сервера на спецсимволи (імовірна ін'єкція)
+E       assert 500 != 500
+E        +  where 500 = <Response [500]>.status_code
+
+tests/test_security.py:92: AssertionError
+================================================================================= warnings summary =================================================================================
+venv/lib/python3.10/site-packages/schemathesis/generation/coverage.py:305
+  /home/mariana/project/VAmPI/venv/lib/python3.10/site-packages/schemathesis/generation/coverage.py:305: DeprecationWarning: jsonschema.exceptions.RefResolutionError is deprecated as of version 4.18.0. If you wish to catch potential reference resolution errors, directly catch referencing.exceptions.Unresolvable.
+    ref_error: type[Exception] = jsonschema.RefResolutionError,
+
+tests/test_security.py::test_tc_s04_jwt_is_not_signed_with_weak_key
+  /home/mariana/project/VAmPI/venv/lib/python3.10/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 6 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    return self._jws.encode(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================================================================= short test summary info ==============================================================================
+FAILED tests/test_security.py::test_tc_s01_bola_other_user_cannot_read_book_secret - AssertionError: Сторонній користувач отримав секрет чужої книги (BOLA)
+FAILED tests/test_security.py::test_tc_s02_user_cannot_change_other_users_password - AssertionError: Зміну чужого пароля прийнято: 204
+FAILED tests/test_security.py::test_tc_s03_login_does_not_enumerate_users - AssertionError: Повідомлення про помилку розкривають, чи існує користувач
+FAILED tests/test_security.py::test_tc_s04_jwt_is_not_signed_with_weak_key - AssertionError: Підроблений токен із ключем 'random' прийнято
+FAILED tests/test_security.py::test_tc_s05_mass_assignment_cannot_create_admin[True0] - AssertionError: Через mass assignment створено адміністратора
+FAILED tests/test_security.py::test_tc_s05_mass_assignment_cannot_create_admin[True1] - AssertionError: Через mass assignment створено адміністратора
+FAILED tests/test_security.py::test_tc_s06_debug_endpoint_does_not_expose_users - AssertionError: Службова точка доступна без автентифікації: 200
+FAILED tests/test_security.py::test_tc_s07_sql_injection_in_username[x' OR '1'='1] - AssertionError: Ін'єкція повернула дані користувача
+FAILED tests/test_security.py::test_tc_s07_sql_injection_in_username[x' OR 1=1--] - AssertionError: Ін'єкція повернула дані користувача
+FAILED tests/test_security.py::test_tc_s07_sql_injection_in_username['] - AssertionError: Помилка сервера на спецсимволи (імовірна ін'єкція)
+FAILED tests/test_security.py::test_tc_s07_sql_injection_in_username[x'; SELECT 1--] - AssertionError: Помилка сервера на спецсимволи (імовірна ін'єкція)
+============================================================= 11 failed, 2 passed, 14 deselected, 2 warnings in 1.39s ==============================================================
+
+
+(venv) mariana@LAPTOP-A9HRJGLA:~/project/VAmPI$ python -m pytest -v -m dos
+=============================================================================== test session starts ================================================================================
+platform linux -- Python 3.10.12, pytest-8.3.4, pluggy-1.7.0 -- /home/mariana/project/VAmPI/venv/bin/python
+cachedir: .pytest_cache
+VAmPI: http://127.0.0.1:5000, прапорець vulnerable = 1
+rootdir: /home/mariana/project/VAmPI
+configfile: pytest.ini
+testpaths: tests
+collected 27 items / 25 deselected / 2 selected                                                                                                                                    
+
+tests/test_security.py::test_tc_s08_email_validation_is_not_redos FAILED                                                                                                     [ 50%]
+tests/test_security.py::test_tc_s09_login_is_rate_limited FAILED                                                                                                             [100%]
+
+===================================================================================== FAILURES =====================================================================================
+____________________________________________________________________ test_tc_s08_email_validation_is_not_redos _____________________________________________________________________
+
+api = <helpers.Api object at 0x73f52f601660>, make_user = <function make_user.<locals>.<lambda> at 0x73f52f586b00>
+
+    @pytest.mark.dos
+    @pytest.mark.owasp("API4")
+    def test_tc_s08_email_validation_is_not_redos(api, make_user):
+        user = make_user()
+        evil = "a" * REDOS_LEN + "!"
+        started = time.monotonic()
+        try:
+            api.put(f"/users/v1/{user.username}/email", token=user.token,
+                    json={"email": evil}, timeout=REDOS_LIMIT * 5)
+        except requests.exceptions.Timeout:
+            pytest.fail("Валідація e-mail не завершилася вчасно (RegexDoS)")
+        elapsed = time.monotonic() - started
+>       assert elapsed < REDOS_LIMIT, f"Валідація e-mail тривала {elapsed:.1f} с (RegexDoS)"
+E       AssertionError: Валідація e-mail тривала 2.5 с (RegexDoS)
+E       assert 2.4540478999997504 < 2.0
+
+tests/test_security.py:109: AssertionError
+________________________________________________________________________ test_tc_s09_login_is_rate_limited _________________________________________________________________________
+
+api = <helpers.Api object at 0x73f52f601660>
+
+    @pytest.mark.dos
+    @pytest.mark.owasp("API4")
+    def test_tc_s09_login_is_rate_limited(api):
+        codes = [login(api, "rate-limit-probe", f"wrong-{i}").status_code for i in range(RATE_PROBE)]
+>       assert 429 in codes, f"Обмеження частоти не спрацювало за {RATE_PROBE} спроб входу"
+E       AssertionError: Обмеження частоти не спрацювало за 60 спроб входу
+E       assert 429 in [200, 200, 200, 200, 200, 200, ...]
+
+tests/test_security.py:116: AssertionError
+============================================================================= short test summary info ==============================================================================
+FAILED tests/test_security.py::test_tc_s08_email_validation_is_not_redos - AssertionError: Валідація e-mail тривала 2.5 с (RegexDoS)
+FAILED tests/test_security.py::test_tc_s09_login_is_rate_limited - AssertionError: Обмеження частоти не спрацювало за 60 спроб входу
+========================================================================= 2 failed, 25 deselected in 2.89s =========================================================================

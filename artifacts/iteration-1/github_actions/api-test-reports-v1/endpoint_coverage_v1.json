@@ -1,0 +1,62 @@
+{
+  "covered": [
+    [
+      "DELETE",
+      "/users/v1/{username}"
+    ],
+    [
+      "GET",
+      "/"
+    ],
+    [
+      "GET",
+      "/books/v1"
+    ],
+    [
+      "GET",
+      "/books/v1/{book_title}"
+    ],
+    [
+      "GET",
+      "/createdb"
+    ],
+    [
+      "GET",
+      "/me"
+    ],
+    [
+      "GET",
+      "/users/v1"
+    ],
+    [
+      "GET",
+      "/users/v1/_debug"
+    ],
+    [
+      "GET",
+      "/users/v1/{username}"
+    ],
+    [
+      "POST",
+      "/books/v1"
+    ],
+    [
+      "POST",
+      "/users/v1/login"
+    ],
+    [
+      "POST",
+      "/users/v1/register"
+    ],
+    [
+      "PUT",
+      "/users/v1/{username}/email"
+    ],
+    [
+      "PUT",
+      "/users/v1/{username}/password"
+    ]
+  ],
+  "base_url": "http://127.0.0.1:5000",
+  "vulnerable": 1
+}

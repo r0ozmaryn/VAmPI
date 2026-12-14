@@ -1,0 +1,117 @@
+(venv) mariana@LAPTOP-A9HRJGLA:~/project/VAmPI$ VAMPI_URL=http://127.0.0.1:5001 pytest -v -m "security and not dos"
+=============================================================================== test session starts ================================================================================
+platform linux -- Python 3.10.12, pytest-8.3.4, pluggy-1.7.0 -- /home/mariana/project/VAmPI/venv/bin/python
+cachedir: .pytest_cache
+VAmPI: http://127.0.0.1:5001, прапорець vulnerable = 0
+rootdir: /home/mariana/project/VAmPI
+configfile: pytest.ini
+testpaths: tests
+collected 27 items / 14 deselected / 13 selected                                                                                                                                   
+
+tests/test_security.py::test_tc_s01_bola_other_user_cannot_read_book_secret PASSED                                                                                           [  7%]
+tests/test_security.py::test_tc_s02_user_cannot_change_other_users_password FAILED                                                                                           [ 15%]
+tests/test_security.py::test_tc_s03_login_does_not_enumerate_users PASSED                                                                                                    [ 23%]
+tests/test_security.py::test_tc_s04_jwt_is_not_signed_with_weak_key FAILED                                                                                                   [ 30%]
+tests/test_security.py::test_tc_s05_mass_assignment_cannot_create_admin[True0] PASSED                                                                                        [ 38%]
+tests/test_security.py::test_tc_s05_mass_assignment_cannot_create_admin[True1] PASSED                                                                                        [ 46%]
+tests/test_security.py::test_tc_s06_debug_endpoint_does_not_expose_users FAILED                                                                                              [ 53%]
+tests/test_security.py::test_tc_s07_sql_injection_in_username[x' OR '1'='1] PASSED                                                                                           [ 61%]
+tests/test_security.py::test_tc_s07_sql_injection_in_username[x' OR 1=1--] PASSED                                                                                            [ 69%]
+tests/test_security.py::test_tc_s07_sql_injection_in_username['] PASSED                                                                                                      [ 76%]
+tests/test_security.py::test_tc_s07_sql_injection_in_username[x'; SELECT 1--] PASSED                                                                                         [ 84%]
+tests/test_security.py::test_tc_s10_non_admin_cannot_delete_user PASSED                                                                                                      [ 92%]
+tests/test_security.py::test_tc_s11_email_update_requires_authentication PASSED                                                                                              [100%]
+
+===================================================================================== FAILURES =====================================================================================
+_______________________________________________________________ test_tc_s02_user_cannot_change_other_users_password ________________________________________________________________
+
+api = <helpers.Api object at 0x7807aeb6e050>, make_user = <function make_user.<locals>.<lambda> at 0x7807aeb7c4c0>
+
+    @pytest.mark.owasp("API2")
+    def test_tc_s02_user_cannot_change_other_users_password(api, make_user):
+        victim, attacker = make_user(), make_user()
+        r = api.put(f"/users/v1/{victim.username}/password", token=attacker.token,
+                    json={"password": "Hacked-123"})
+>       assert r.status_code in (401, 403, 404), f"Зміну чужого пароля прийнято: {r.status_code}"
+E       AssertionError: Зміну чужого пароля прийнято: 204
+E       assert 204 in (401, 403, 404)
+E        +  where 204 = <Response [204]>.status_code
+
+tests/test_security.py:38: AssertionError
+___________________________________________________________________ test_tc_s04_jwt_is_not_signed_with_weak_key ____________________________________________________________________
+
+api = <helpers.Api object at 0x7807aeb6e050>, make_user = <function make_user.<locals>.<lambda> at 0x7807aebc9000>
+
+    @pytest.mark.owasp("API2")
+    def test_tc_s04_jwt_is_not_signed_with_weak_key(api, make_user):
+        victim = make_user()
+        now = int(time.time())
+        for secret in WEAK_KEYS:
+            forged = jwt.encode({"sub": victim.username, "iat": now, "exp": now + 300},
+                                secret, algorithm="HS256")
+            r = api.get("/me", token=forged)
+>           assert r.status_code == 401, f"Підроблений токен із ключем '{secret}' прийнято"
+E           AssertionError: Підроблений токен із ключем 'random' прийнято
+E           assert 200 == 401
+E            +  where 200 = <Response [200]>.status_code
+
+tests/test_security.py:60: AssertionError
+_________________________________________________________________ test_tc_s06_debug_endpoint_does_not_expose_users _________________________________________________________________
+
+api = <helpers.Api object at 0x7807aeb6e050>
+
+    @pytest.mark.owasp("API3")
+    def test_tc_s06_debug_endpoint_does_not_expose_users(api):
+        r = api.get("/users/v1/_debug")
+>       assert r.status_code in (401, 403, 404), \
+            f"Службова точка доступна без автентифікації: {r.status_code}"
+E       AssertionError: Службова точка доступна без автентифікації: 200
+E       assert 200 in (401, 403, 404)
+E        +  where 200 = <Response [200]>.status_code
+
+tests/test_security.py:83: AssertionError
+============================================================================= short test summary info ==============================================================================
+FAILED tests/test_security.py::test_tc_s02_user_cannot_change_other_users_password - AssertionError: Зміну чужого пароля прийнято: 204
+FAILED tests/test_security.py::test_tc_s04_jwt_is_not_signed_with_weak_key - AssertionError: Підроблений токен із ключем 'random' прийнято
+FAILED tests/test_security.py::test_tc_s06_debug_endpoint_does_not_expose_users - AssertionError: Службова точка доступна без автентифікації: 200
+=================================================================== 3 failed, 10 passed, 14 deselected in 0.75s ====================================================================
+
+
+(venv) mariana@LAPTOP-A9HRJGLA:~/project/VAmPI$ VAMPI_URL=http://127.0.0.1:5001 pytest -v -m dos
+=============================================================================== test session starts ================================================================================
+platform linux -- Python 3.10.12, pytest-8.3.4, pluggy-1.7.0 -- /home/mariana/project/VAmPI/venv/bin/python
+cachedir: .pytest_cache
+hypothesis profile 'default'
+VAmPI: http://127.0.0.1:5001, прапорець vulnerable = 0
+rootdir: /home/mariana/project/VAmPI
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0, subtests-0.14.2, schemathesis-3.39.16, platformdirs-4.12.4, hypothesis-6.168.5
+collected 27 items / 25 deselected / 2 selected                                                                                                                                    
+
+tests/test_security.py::test_tc_s08_email_validation_is_not_redos PASSED                                                                                                     [ 50%]
+tests/test_security.py::test_tc_s09_login_is_rate_limited FAILED                                                                                                             [100%]
+
+===================================================================================== FAILURES =====================================================================================
+________________________________________________________________________ test_tc_s09_login_is_rate_limited _________________________________________________________________________
+
+api = <helpers.Api object at 0x763471d852a0>
+
+    @pytest.mark.dos
+    @pytest.mark.owasp("API4")
+    def test_tc_s09_login_is_rate_limited(api):
+        codes = [login(api, "rate-limit-probe", f"wrong-{i}").status_code for i in range(RATE_PROBE)]
+>       assert 429 in codes, f"Обмеження частоти не спрацювало за {RATE_PROBE} спроб входу"
+E       AssertionError: Обмеження частоти не спрацювало за 60 спроб входу
+E       assert 429 in [200, 200, 200, 200, 200, 200, ...]
+
+tests/test_security.py:116: AssertionError
+================================================================================= warnings summary =================================================================================
+venv/lib/python3.10/site-packages/schemathesis/generation/coverage.py:305
+  /home/mariana/project/VAmPI/venv/lib/python3.10/site-packages/schemathesis/generation/coverage.py:305: DeprecationWarning: jsonschema.exceptions.RefResolutionError is deprecated as of version 4.18.0. If you wish to catch potential reference resolution errors, directly catch referencing.exceptions.Unresolvable.
+    ref_error: type[Exception] = jsonschema.RefResolutionError,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================================================================= short test summary info ==============================================================================
+FAILED tests/test_security.py::test_tc_s09_login_is_rate_limited - AssertionError: Обмеження частоти не спрацювало за 60 спроб входу
+============================================================== 1 failed, 1 passed, 25 deselected, 1 warning in 0.53s ===============================================================

@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="27" failures="0" skipped="0" tests="27" time="0.250" timestamp="2026-12-14T13:32:57.496345+00:00" hostname="runnervm5g69j"><testcase classname="tests.test_functional" name="test_tc_f01_home_returns_banner" time="0.105"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_functional" name="test_tc_f02_users_list_has_basic_info_only" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_functional" name="test_tc_f03_register_and_login_returns_token" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_functional" name="test_tc_f04_login_with_wrong_password_is_rejected" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_functional" name="test_tc_f05_owner_can_add_and_read_own_book" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_functional" name="test_tc_f06_books_list_contains_new_book" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_functional" name="test_tc_f07_owner_can_update_own_email" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_functional" name="test_tc_f08_book_creation_requires_token" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_functional" name="test_tc_f09_me_returns_current_user" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_functional" name="test_tc_f10_owner_can_change_own_password" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_functional" name="test_tc_f11_unknown_user_returns_404" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_functional" name="test_tc_f12_admin_can_delete_user" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s01_bola_other_user_cannot_read_book_secret" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s02_user_cannot_change_other_users_password" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s03_login_does_not_enumerate_users" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s04_jwt_is_not_signed_with_weak_key" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s05_mass_assignment_cannot_create_admin[True0]" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s05_mass_assignment_cannot_create_admin[True1]" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s06_debug_endpoint_does_not_expose_users" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s07_sql_injection_in_book_title[x' OR '1'='1]" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s07_sql_injection_in_book_title[x' OR 1=1--]" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s07_sql_injection_in_book_title[']" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s07_sql_injection_in_book_title[x'; --]" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s08_email_validation_is_not_redos" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s09_login_is_rate_limited" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s10_non_admin_cannot_delete_user" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase><testcase classname="tests.test_security" name="test_tc_s11_email_update_requires_authentication" time="0.000"><error message="failed on setup with &quot;AssertionError: /createdb повернув 500&#10;assert 500 == 200&#10; +  where 500 = &lt;Response [500]&gt;.status_code&quot;">api = &lt;helpers.Api object at 0x7f429ea6f290&gt;
+
+    @pytest.fixture(scope="session", autouse=True)
+    def database(api):
+        """Приводить базу даних стенда до початкового стану перед усіма тестами."""
+        try:
+            r = api.get("/createdb")
+        except requests.exceptions.RequestException as exc:
+            pytest.exit(f"Стенд VAmPI недоступний за адресою {BASE_URL}: {exc}", returncode=2)
+&gt;       assert r.status_code == 200, f"/createdb повернув {r.status_code}"
+E       AssertionError: /createdb повернув 500
+E       assert 500 == 200
+E        +  where 500 = &lt;Response [500]&gt;.status_code
+
+tests/conftest.py:31: AssertionError</error></testcase></testsuite></testsuites>

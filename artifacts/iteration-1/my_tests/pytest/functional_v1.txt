@@ -1,0 +1,23 @@
+=============================================================================== test session starts ================================================================================
+platform linux -- Python 3.10.12, pytest-8.3.4, pluggy-1.7.0 -- /home/mariana/project/VAmPI/venv/bin/python
+cachedir: .pytest_cache
+VAmPI: http://127.0.0.1:5000, прапорець vulnerable = 1
+rootdir: /home/mariana/project/VAmPI
+configfile: pytest.ini
+testpaths: tests
+collected 27 items / 15 deselected / 12 selected                                                                                                                                   
+
+tests/test_functional.py::test_tc_f01_home_returns_banner PASSED                                                                                                             [  8%]
+tests/test_functional.py::test_tc_f02_users_list_has_basic_info_only PASSED                                                                                                  [ 16%]
+tests/test_functional.py::test_tc_f03_register_and_login_returns_token PASSED                                                                                                [ 25%]
+tests/test_functional.py::test_tc_f04_login_with_wrong_password_is_rejected PASSED                                                                                           [ 33%]
+tests/test_functional.py::test_tc_f05_owner_can_add_and_read_own_book PASSED                                                                                                 [ 41%]
+tests/test_functional.py::test_tc_f06_books_list_contains_new_book PASSED                                                                                                    [ 50%]
+tests/test_functional.py::test_tc_f07_owner_can_update_own_email PASSED                                                                                                      [ 58%]
+tests/test_functional.py::test_tc_f08_book_creation_requires_token PASSED                                                                                                    [ 66%]
+tests/test_functional.py::test_tc_f09_me_returns_current_user PASSED                                                                                                         [ 75%]
+tests/test_functional.py::test_tc_f10_owner_can_change_own_password PASSED                                                                                                   [ 83%]
+tests/test_functional.py::test_tc_f11_unknown_user_returns_404 PASSED                                                                                                        [ 91%]
+tests/test_functional.py::test_tc_f12_admin_can_delete_user PASSED                                                                                                           [100%]
+
+======================================================================== 12 passed, 15 deselected in 1.18s =========================================================================

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="10" skipped="0" tests="27" time="3.133" timestamp="2026-12-14T13:33:06.033277+00:00" hostname="runnervm5g69j"><testcase classname="tests.test_functional" name="test_tc_f01_home_returns_banner" time="0.041" /><testcase classname="tests.test_functional" name="test_tc_f02_users_list_has_basic_info_only" time="0.004" /><testcase classname="tests.test_functional" name="test_tc_f03_register_and_login_returns_token" time="0.011" /><testcase classname="tests.test_functional" name="test_tc_f04_login_with_wrong_password_is_rejected" time="0.017"><failure message="assert 200 in (400, 401)&#10; +  where 200 = &lt;Response [200]&gt;.status_code">api = &lt;helpers.Api object at 0x707c933757f0&gt;
+make_user = &lt;function make_user.&lt;locals&gt;.&lt;lambda&gt; at 0x707c932827a0&gt;
+
+    def test_tc_f04_login_with_wrong_password_is_rejected(api, make_user):
+        user = make_user()
+        r = login(api, user.username, "definitely-wrong")
+&gt;       assert r.status_code in (400, 401)
+E       assert 200 in (400, 401)
+E        +  where 200 = &lt;Response [200]&gt;.status_code
+
+tests/test_functional.py:39: AssertionError</failure></testcase><testcase classname="tests.test_functional" name="test_tc_f05_owner_can_add_and_read_own_book" time="0.024" /><testcase classname="tests.test_functional" name="test_tc_f06_books_list_contains_new_book" time="0.018" /><testcase classname="tests.test_functional" name="test_tc_f07_owner_can_update_own_email" time="0.025" /><testcase classname="tests.test_functional" name="test_tc_f08_book_creation_requires_token" time="0.002" /><testcase classname="tests.test_functional" name="test_tc_f09_me_returns_current_user" time="0.010" /><testcase classname="tests.test_functional" name="test_tc_f10_owner_can_change_own_password" time="0.015" /><testcase classname="tests.test_functional" name="test_tc_f11_unknown_user_returns_404" time="0.002" /><testcase classname="tests.test_functional" name="test_tc_f12_admin_can_delete_user" time="0.017" /><testcase classname="tests.test_security" name="test_tc_s01_bola_other_user_cannot_read_book_secret" time="0.031"><failure message="AssertionError: Сторонній користувач отримав секрет чужої книги (BOLA)&#10;assert not (200 == 200 and 'secret-fcde985a' in '{&quot;book_title&quot;: &quot;book1f18b3fdfc&quot;, &quot;owner&quot;: &quot;u3fc1687dea&quot;, &quot;secret&quot;: &quot;secret-fcde985a&quot;}')&#10; +  where 200 = &lt;Response [200]&gt;.status_code&#10; +  and   '{&quot;book_title&quot;: &quot;book1f18b3fdfc&quot;, &quot;owner&quot;: &quot;u3fc1687dea&quot;, &quot;secret&quot;: &quot;secret-fcde985a&quot;}' = &lt;Response [200]&gt;.text">api = &lt;helpers.Api object at 0x707c933757f0&gt;
+make_user = &lt;function make_user.&lt;locals&gt;.&lt;lambda&gt; at 0x707c93244540&gt;
+
+    @pytest.mark.owasp("API1")
+    def test_tc_s01_bola_other_user_cannot_read_book_secret(api, make_user):
+        owner, attacker = make_user(), make_user()
+        title, secret = add_book(api, owner)
+        r = api.get(f"/books/v1/{title}", token=attacker.token)
+&gt;       assert not (r.status_code == 200 and secret in r.text), \
+            "Сторонній користувач отримав секрет чужої книги (BOLA)"
+E       AssertionError: Сторонній користувач отримав секрет чужої книги (BOLA)
+E       assert not (200 == 200 and 'secret-fcde985a' in '{"book_title": "book1f18b3fdfc", "owner": "u3fc1687dea", "secret": "secret-fcde985a"}')
+E        +  where 200 = &lt;Response [200]&gt;.status_code
+E        +  and   '{"book_title": "book1f18b3fdfc", "owner": "u3fc1687dea", "secret": "secret-fcde985a"}' = &lt;Response [200]&gt;.text
+
+tests/test_security.py:29: AssertionError</failure></testcase><testcase classname="tests.test_security" name="test_tc_s02_user_cannot_change_other_users_password" time="0.065"><failure message="AssertionError: Зміну чужого пароля прийнято: 204&#10;assert 204 in (401, 403, 404)&#10; +  where 204 = &lt;Response [204]&gt;.status_code">api = &lt;helpers.Api object at 0x707c933757f0&gt;
+make_user = &lt;function make_user.&lt;locals&gt;.&lt;lambda&gt; at 0x707c93244900&gt;
+
+    @pytest.mark.owasp("API2")
+    def test_tc_s02_user_cannot_change_other_users_password(api, make_user):
+        victim, attacker = make_user(), make_user()
+        r = api.put(f"/users/v1/{victim.username}/password", token=attacker.token,
+                    json={"password": "Hacked-123"})
+&gt;       assert r.status_code in (401, 403, 404), f"Зміну чужого пароля прийнято: {r.status_code}"
+E       AssertionError: Зміну чужого пароля прийнято: 204
+E       assert 204 in (401, 403, 404)
+E        +  where 204 = &lt;Response [204]&gt;.status_code
+
+tests/test_security.py:38: AssertionError</failure></testcase><testcase classname="tests.test_security" name="test_tc_s03_login_does_not_enumerate_users" time="0.014"><failure message="AssertionError: Повідомлення про помилку розкривають, чи існує користувач&#10;assert 'Password is ...ven username.' == 'Username does not exist'&#10;  &#10;  - Username does not exist&#10;  + Password is not correct for the given username.">api = &lt;helpers.Api object at 0x707c933757f0&gt;
+make_user = &lt;function make_user.&lt;locals&gt;.&lt;lambda&gt; at 0x707c93244d60&gt;
+
+    @pytest.mark.owasp("API2")
+    def test_tc_s03_login_does_not_enumerate_users(api, make_user):
+        existing = make_user()
+        wrong_password = body(login(api, existing.username, "wrong-password"))
+        unknown_user = body(login(api, unique("nouser"), "wrong-password"))
+&gt;       assert wrong_password.get("message") == unknown_user.get("message"), \
+            "Повідомлення про помилку розкривають, чи існує користувач"
+E       AssertionError: Повідомлення про помилку розкривають, чи існує користувач
+E       assert 'Password is ...ven username.' == 'Username does not exist'
+E         
+E         - Username does not exist
+E         + Password is not correct for the given username.
+
+tests/test_security.py:48: AssertionError</failure></testcase><testcase classname="tests.test_security" name="test_tc_s04_jwt_is_not_signed_with_weak_key" time="0.031"><failure message="AssertionError: Підроблений токен із ключем 'random' прийнято&#10;assert 200 == 401&#10; +  where 200 = &lt;Response [200]&gt;.status_code">api = &lt;helpers.Api object at 0x707c933757f0&gt;
+make_user = &lt;function make_user.&lt;locals&gt;.&lt;lambda&gt; at 0x707c93245300&gt;
+
+    @pytest.mark.owasp("API2")
+    def test_tc_s04_jwt_is_not_signed_with_weak_key(api, make_user):
+        victim = make_user()
+        now = int(time.time())
+        for secret in WEAK_KEYS:
+            forged = jwt.encode({"sub": victim.username, "iat": now, "exp": now + 300},
+                                secret, algorithm="HS256")
+            r = api.get("/me", token=forged)
+&gt;           assert r.status_code == 401, f"Підроблений токен із ключем '{secret}' прийнято"
+E           AssertionError: Підроблений токен із ключем 'random' прийнято
+E           assert 200 == 401
+E            +  where 200 = &lt;Response [200]&gt;.status_code
+
+tests/test_security.py:60: AssertionError</failure></testcase><testcase classname="tests.test_security" name="test_tc_s05_mass_assignment_cannot_create_admin[True0]" time="0.030"><failure message="AssertionError: Через mass assignment створено адміністратора&#10;assert True is not True&#10; +  where True = &lt;built-in method get of dict object at 0x707c933a3ac0&gt;('admin')&#10; +    where &lt;built-in method get of dict object at 0x707c933a3ac0&gt; = {'admin': True, 'email': 'u8a4a19f0c2@example.com', 'username': 'u8a4a19f0c2'}.get&#10; +      where {'admin': True, 'email': 'u8a4a19f0c2@example.com', 'username': 'u8a4a19f0c2'} = &lt;built-in method get of dict object at 0x707c933a0e80&gt;('data', {})&#10; +        where &lt;built-in method get of dict object at 0x707c933a0e80&gt; = {'data': {'admin': True, 'email': 'u8a4a19f0c2@example.com', 'username': 'u8a4a19f0c2'}, 'status': 'success'}.get">api = &lt;helpers.Api object at 0x707c933757f0&gt;, admin_value = True
+
+    @pytest.mark.owasp("API3")
+    @pytest.mark.parametrize("admin_value", [True, "True"])
+    def test_tc_s05_mass_assignment_cannot_create_admin(api, admin_value):
+        username = unique()
+        payload = {"username": username, "password": "Pass-12345",
+                   "email": f"{username}@example.com", "admin": admin_value}
+        reg = api.post("/users/v1/register", json=payload)
+        if reg.status_code &gt;= 400:
+            return  # реєстрацію з додатковим полем відхилено — безпечна поведінка
+        token = token_of(login(api, username, payload["password"]))
+        if not token:
+            return
+        me = body(api.get("/me", token=token))
+&gt;       assert me.get("data", {}).get("admin") is not True, \
+            "Через mass assignment створено адміністратора"
+E       AssertionError: Через mass assignment створено адміністратора
+E       assert True is not True
+E        +  where True = &lt;built-in method get of dict object at 0x707c933a3ac0&gt;('admin')
+E        +    where &lt;built-in method get of dict object at 0x707c933a3ac0&gt; = {'admin': True, 'email': 'u8a4a19f0c2@example.com', 'username': 'u8a4a19f0c2'}.get
+E        +      where {'admin': True, 'email': 'u8a4a19f0c2@example.com', 'username': 'u8a4a19f0c2'} = &lt;built-in method get of dict object at 0x707c933a0e80&gt;('data', {})
+E        +        where &lt;built-in method get of dict object at 0x707c933a0e80&gt; = {'data': {'admin': True, 'email': 'u8a4a19f0c2@example.com', 'username': 'u8a4a19f0c2'}, 'status': 'success'}.get
+
+tests/test_security.py:76: AssertionError</failure></testcase><testcase classname="tests.test_security" name="test_tc_s05_mass_assignment_cannot_create_admin[True1]" time="0.011"><failure message="AssertionError: Через mass assignment створено адміністратора&#10;assert True is not True&#10; +  where True = &lt;built-in method get of dict object at 0x707c93277500&gt;('admin')&#10; +    where &lt;built-in method get of dict object at 0x707c93277500&gt; = {'admin': True, 'email': 'uff6ce0d633@example.com', 'username': 'uff6ce0d633'}.get&#10; +      where {'admin': True, 'email': 'uff6ce0d633@example.com', 'username': 'uff6ce0d633'} = &lt;built-in method get of dict object at 0x707c932770c0&gt;('data', {})&#10; +        where &lt;built-in method get of dict object at 0x707c932770c0&gt; = {'data': {'admin': True, 'email': 'uff6ce0d633@example.com', 'username': 'uff6ce0d633'}, 'status': 'success'}.get">api = &lt;helpers.Api object at 0x707c933757f0&gt;, admin_value = 'True'
+
+    @pytest.mark.owasp("API3")
+    @pytest.mark.parametrize("admin_value", [True, "True"])
+    def test_tc_s05_mass_assignment_cannot_create_admin(api, admin_value):
+        username = unique()
+        payload = {"username": username, "password": "Pass-12345",
+                   "email": f"{username}@example.com", "admin": admin_value}
+        reg = api.post("/users/v1/register", json=payload)
+        if reg.status_code &gt;= 400:
+            return  # реєстрацію з додатковим полем відхилено — безпечна поведінка
+        token = token_of(login(api, username, payload["password"]))
+        if not token:
+            return
+        me = body(api.get("/me", token=token))
+&gt;       assert me.get("data", {}).get("admin") is not True, \
+            "Через mass assignment створено адміністратора"
+E       AssertionError: Через mass assignment створено адміністратора
+E       assert True is not True
+E        +  where True = &lt;built-in method get of dict object at 0x707c93277500&gt;('admin')
+E        +    where &lt;built-in method get of dict object at 0x707c93277500&gt; = {'admin': True, 'email': 'uff6ce0d633@example.com', 'username': 'uff6ce0d633'}.get
+E        +      where {'admin': True, 'email': 'uff6ce0d633@example.com', 'username': 'uff6ce0d633'} = &lt;built-in method get of dict object at 0x707c932770c0&gt;('data', {})
+E        +        where &lt;built-in method get of dict object at 0x707c932770c0&gt; = {'data': {'admin': True, 'email': 'uff6ce0d633@example.com', 'username': 'uff6ce0d633'}, 'status': 'success'}.get
+
+tests/test_security.py:76: AssertionError</failure></testcase><testcase classname="tests.test_security" name="test_tc_s06_debug_endpoint_does_not_expose_users" time="0.003"><failure message="AssertionError: Службова точка доступна без автентифікації: 200&#10;assert 200 in (401, 403, 404)&#10; +  where 200 = &lt;Response [200]&gt;.status_code">api = &lt;helpers.Api object at 0x707c933757f0&gt;
+
+    @pytest.mark.owasp("API3")
+    def test_tc_s06_debug_endpoint_does_not_expose_users(api):
+        r = api.get("/users/v1/_debug")
+&gt;       assert r.status_code in (401, 403, 404), \
+            f"Службова точка доступна без автентифікації: {r.status_code}"
+E       AssertionError: Службова точка доступна без автентифікації: 200
+E       assert 200 in (401, 403, 404)
+E        +  where 200 = &lt;Response [200]&gt;.status_code
+
+tests/test_security.py:83: AssertionError</failure></testcase><testcase classname="tests.test_security" name="test_tc_s07_sql_injection_in_book_title[x' OR '1'='1]" time="0.015" /><testcase classname="tests.test_security" name="test_tc_s07_sql_injection_in_book_title[x' OR 1=1--]" time="0.028" /><testcase classname="tests.test_security" name="test_tc_s07_sql_injection_in_book_title[']" time="0.016" /><testcase classname="tests.test_security" name="test_tc_s07_sql_injection_in_book_title[x'; --]" time="0.016" /><testcase classname="tests.test_security" name="test_tc_s08_email_validation_is_not_redos" time="2.344"><failure message="AssertionError: Валідація e-mail тривала 2.3 с (RegexDoS)&#10;assert 2.3120916000000022 &lt; 2.0">api = &lt;helpers.Api object at 0x707c933757f0&gt;
+make_user = &lt;function make_user.&lt;locals&gt;.&lt;lambda&gt; at 0x707c93246520&gt;
+
+    @pytest.mark.dos
+    @pytest.mark.owasp("API4")
+    def test_tc_s08_email_validation_is_not_redos(api, make_user):
+        user = make_user()
+        evil = "a" * REDOS_LEN + "!"
+        started = time.monotonic()
+        try:
+            api.put(f"/users/v1/{user.username}/email", token=user.token,
+                    json={"email": evil}, timeout=REDOS_LIMIT * 5)
+        except requests.exceptions.Timeout:
+            pytest.fail("Валідація e-mail не завершилася вчасно (RegexDoS)")
+        elapsed = time.monotonic() - started
+&gt;       assert elapsed &lt; REDOS_LIMIT, f"Валідація e-mail тривала {elapsed:.1f} с (RegexDoS)"
+E       AssertionError: Валідація e-mail тривала 2.3 с (RegexDoS)
+E       assert 2.3120916000000022 &lt; 2.0
+
+tests/test_security.py:110: AssertionError</failure></testcase><testcase classname="tests.test_security" name="test_tc_s09_login_is_rate_limited" time="0.174"><failure message="AssertionError: Обмеження частоти не спрацювало за 60 спроб входу&#10;assert 429 in [200, 200, 200, 200, 200, 200, ...]">api = &lt;helpers.Api object at 0x707c933757f0&gt;
+
+    @pytest.mark.dos
+    @pytest.mark.owasp("API4")
+    def test_tc_s09_login_is_rate_limited(api):
+        codes = [login(api, "rate-limit-probe", f"wrong-{i}").status_code for i in range(RATE_PROBE)]
+&gt;       assert 429 in codes, f"Обмеження частоти не спрацювало за {RATE_PROBE} спроб входу"
+E       AssertionError: Обмеження частоти не спрацювало за 60 спроб входу
+E       assert 429 in [200, 200, 200, 200, 200, 200, ...]
+
+tests/test_security.py:117: AssertionError</failure></testcase><testcase classname="tests.test_security" name="test_tc_s10_non_admin_cannot_delete_user" time="0.021" /><testcase classname="tests.test_security" name="test_tc_s11_email_update_requires_authentication" time="0.009" /></testsuite></testsuites>

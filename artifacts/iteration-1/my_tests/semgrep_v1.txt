@@ -1,0 +1,63 @@
+ api_views/users.py
+    ❯❱ semgrep.vampi-mass-assignment-privileged-field
+          ❰❰ Blocking ❱❱
+          Привілейоване поле admin зчитується з тіла запиту. Без білого списку полів це дозволяє підвищити
+          привілеї (mass assignment).                                                                     
+                                                                                                          
+           60┆ if vuln and 'admin' in request_data:  # User is possible to define if she/he wants to be
+               an admin !!                                                                             
+            ⋮┆----------------------------------------
+           61┆ if request_data['admin']:
+   
+    ❯❱ semgrep.vampi-redos-nested-quantifier
+          ❰❰ Blocking ❱❱
+          Регулярний вираз містить вкладені квантифікатори (група з * або + під зовнішнім * чи +), що може
+          призвести до катастрофічного відкату (RegexDoS).                                                
+                                                                                                          
+          145┆                                                                                
+               r"^([0-9a-zA-Z]([-.\w]*[0-9a-zA-Z])*@{1}([0-9a-zA-Z][-\w]*[0-9a-zA-Z]\.)+[a-zA-
+               Z]{2,9})$",                                                                    
+            ⋮┆----------------------------------------
+          145┆                                                                                
+               r"^([0-9a-zA-Z]([-.\w]*[0-9a-zA-Z])*@{1}([0-9a-zA-Z][-\w]*[0-9a-zA-Z]\.)+[a-zA-
+               Z]{2,9})$",                                                                    
+                         
+    app.py
+    ❯❱ semgrep.vampi-flask-debug-enabled
+          ❰❰ Blocking ❱❱
+          Застосунок запускається з debug=True. У режимі налагодження розкривається внутрішня інформація; на
+          вимогу середовища використовуйте debug=False.                                                     
+                                                                                                            
+           17┆ vuln_app.run(host='0.0.0.0', port=5000, debug=True)
+                            
+    config.py
+   ❯❯❱ semgrep.vampi-hardcoded-flask-secret-key
+          ❰❰ Blocking ❱❱
+          Секретний ключ підпису токенів задано у вихідному коді як рядок. Слабкий або відомий ключ дозволяє
+          підробити JWT. Читайте ключ зі змінної середовища.                                                
+                                                                                                            
+           13┆ vuln_app.app.config['SECRET_KEY'] = 'random'
+                                       
+    models/user_model.py
+   ❯❯❱ semgrep.vampi-sqli-sql-string-concat
+          ❰❰ Blocking ❱❱
+          Рядок із SQL-запитом склеюється зі змінними (конкатенація, %, format або f-рядок). Це типова ознака
+          SQL-ін'єкції; замініть параметризованим запитом.                                                   
+                                                                                                             
+           72┆ user_query = f"SELECT * FROM users WHERE username = '{username}'"
+
+                
+                
+┌──────────────┐
+│ Scan Summary │
+└──────────────┘
+✅ Scan completed successfully.
+ • Findings: 7 (7 blocking)
+ • Rules run: 6
+ • Targets scanned: 11
+ • Parsed lines: ~100.0%
+ • Scan skipped: 
+   ◦ Matching --exclude patterns: 5
+ • Scan was limited to files tracked by git
+ • For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 6 rules on 11 files: 7 findings.
