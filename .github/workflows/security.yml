@@ -1,0 +1,128 @@
+name: security-pipeline
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+env:
+  # Ітерація 1: змінна не задана, конвеєр збирає звіти й не блокується.
+  # Ітерація 2: у Settings > Secrets and variables > Actions > Variables
+  # створіть ENFORCE_GATE = true, і знахідки та падіння тестів блокуватимуть збірку.
+  ENFORCE_GATE: ${{ vars.ENFORCE_GATE || 'false' }}
+
+jobs:
+  sast:
+    name: SAST (Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановлення Semgrep
+        run: pip install semgrep   # після першого успішного запуску закріпіть версію
+      - name: Перевірка синтаксису власних правил
+        run: semgrep --validate --config .semgrep/vampi-rules.yml
+      - name: Статичний аналіз
+        run: |
+          ARGS=""
+          if [ "$ENFORCE_GATE" = "true" ]; then ARGS="--error"; fi
+          semgrep scan --config .semgrep/vampi-rules.yml --config p/python \
+            --exclude tests --exclude tools $ARGS \
+            --sarif --output semgrep.sarif .
+      - name: Завантаження SARIF у Code scanning
+        if: always()
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: semgrep.sarif
+      - name: Збереження звіту
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-sarif
+          path: semgrep.sarif
+
+  sca:
+    name: SCA (pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Встановлення pip-audit
+        run: pip install pip-audit   # після першого успішного запуску закріпіть версію
+      - name: Аналіз залежностей
+        run: |
+          set +e
+          pip-audit -r requirements.txt -f json -o pip-audit.json
+          rc=$?
+          echo "pip-audit exit code: $rc"
+          if [ "$ENFORCE_GATE" = "true" ]; then exit $rc; fi
+          exit 0
+      - name: Збереження звіту
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pip-audit-json
+          path: pip-audit.json
+
+  api-tests:
+    name: API-тести (vulnerable=${{ matrix.vulnerable }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1 — вразливий режим застосунку, 0 — вбудований «безпечний» режим VAmPI
+        vulnerable: ["1", "0"]
+    env:
+      VAMPI_URL: http://127.0.0.1:5000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Збірка та запуск стенда
+        run: |
+          docker build -t vampi:ci .
+          docker run -d --name vampi -p 5000:5000 -e vulnerable=${{ matrix.vulnerable }} vampi:ci
+          for i in $(seq 1 30); do
+            curl -sf "$VAMPI_URL/" > /dev/null && break
+            sleep 1
+          done
+          curl -sf "$VAMPI_URL/" || (docker logs vampi && exit 1)
+      - name: Встановлення залежностей тестів
+        run: pip install -r requirements-test.txt
+      - name: Функціональні та безпекові тести
+        # Для vulnerable=0 результат лише інформаційний, блокує тільки vulnerable=1 з ENFORCE_GATE.
+        continue-on-error: ${{ vars.ENFORCE_GATE != 'true' || matrix.vulnerable == '0' }}
+        run: |
+          mkdir -p reports
+          ENDPOINT_COVERAGE_FILE=reports/endpoint_coverage_v${{ matrix.vulnerable }}.json \
+            pytest --junitxml=reports/junit_v${{ matrix.vulnerable }}.xml
+      - name: Покриття кінцевих точок
+        if: always()
+        run: python tools/endpoint_coverage.py openapi_specs/openapi3.yml reports/endpoint_coverage_v${{ matrix.vulnerable }}.json
+      - name: Фаззинг за OpenAPI-специфікацією (інформаційно)
+        if: always()
+        continue-on-error: true
+        run: |
+          pip install "schemathesis>=3.30,<4"
+          schemathesis run openapi_specs/openapi3.yml --base-url="$VAMPI_URL" \
+            --checks=all --hypothesis-max-examples=30 --hypothesis-seed=1 \
+            --junit-xml=reports/schemathesis_v${{ matrix.vulnerable }}.xml
+      - name: Журнал контейнера
+        if: always()
+        run: docker logs vampi > reports/vampi_v${{ matrix.vulnerable }}.log 2>&1 || true
+      - name: Збереження звітів
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-reports-v${{ matrix.vulnerable }}
+          path: reports/

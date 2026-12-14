@@ -1,0 +1,91 @@
+# Власні правила Semgrep для VAmPI (етап 5). Перевірка синтаксису:
+#   semgrep --validate --config .semgrep/vampi-rules.yml
+rules:
+  - id: vampi-sqli-execute-dynamic-string
+    languages: [python]
+    severity: ERROR
+    message: >-
+      SQL-запит формується з рядка (f-рядок, format, конкатенація або %) і передається
+      в execute(). Використовуйте параметризовані запити або ORM-фільтри.
+    metadata:
+      category: security
+      cwe: "CWE-89: SQL Injection"
+      owasp: "Injection (OWASP Top 10 для веб-застосунків)"
+    pattern-either:
+      - pattern: $OBJ.execute(f"...{$X}...")
+      - pattern: $OBJ.execute("...".format(...))
+      - pattern: $OBJ.execute("..." + $X)
+      - pattern: $OBJ.execute("..." % ...)
+      - pattern: |
+          $Q = f"...{$X}..."
+          ...
+          $OBJ.execute($Q)
+      - pattern: |
+          $Q = "...".format(...)
+          ...
+          $OBJ.execute($Q)
+
+  - id: vampi-sqli-sql-string-concat
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Рядок із SQL-запитом склеюється зі змінними (конкатенація, %, format або f-рядок).
+      Це типова ознака SQL-ін'єкції; замініть параметризованим запитом.
+    metadata:
+      category: security
+      cwe: "CWE-89: SQL Injection"
+    pattern-regex: >-
+      (?i)(?:f["'](?:SELECT|INSERT|UPDATE|DELETE)\b.*\{|["'](?:SELECT|INSERT|UPDATE|DELETE)\b.*["']\s*\.format\(|["'](?:SELECT|INSERT|UPDATE|DELETE)\b.*["']\s*(?:\+|%)\s*\S)
+
+  - id: vampi-hardcoded-flask-secret-key
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Секретний ключ підпису токенів задано у вихідному коді як рядок. Слабкий або
+      відомий ключ дозволяє підробити JWT. Читайте ключ зі змінної середовища.
+    metadata:
+      category: security
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      owasp: "API2:2023 Broken Authentication"
+    pattern-either:
+      - pattern: $APP.config["SECRET_KEY"] = "..."
+      - pattern: $APP.config.update(..., SECRET_KEY="...", ...)
+
+  - id: vampi-flask-debug-enabled
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Застосунок запускається з debug=True. У режимі налагодження розкривається
+      внутрішня інформація; на вимогу середовища використовуйте debug=False.
+    metadata:
+      category: security
+      cwe: "CWE-489: Active Debug Code"
+      owasp: "API8:2023 Security Misconfiguration"
+    pattern: $APP.run(..., debug=True, ...)
+
+  - id: vampi-mass-assignment-privileged-field
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Привілейоване поле admin зчитується з тіла запиту. Без білого списку полів це
+      дозволяє підвищити привілеї (mass assignment).
+    metadata:
+      category: security
+      cwe: "CWE-915: Mass Assignment"
+      owasp: "API3:2023 Broken Object Property Level Authorization"
+    pattern-either:
+      - pattern: '"admin" in $REQ'
+      - pattern: $REQ["admin"]
+      - pattern: $REQ.get("admin")
+
+  - id: vampi-redos-nested-quantifier
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Регулярний вираз містить вкладені квантифікатори (група з * або + під зовнішнім
+      * чи +), що може призвести до катастрофічного відкату (RegexDoS).
+    metadata:
+      category: security
+      cwe: "CWE-1333: Inefficient Regular Expression Complexity"
+      owasp: "API4:2023 Unrestricted Resource Consumption"
+    pattern-regex: \((?:[^()\n]|\\.)*[*+](?:[^()\n]|\\.)*\)[*+]
