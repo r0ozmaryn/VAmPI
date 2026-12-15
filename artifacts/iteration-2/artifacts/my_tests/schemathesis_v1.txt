@@ -1,0 +1,316 @@
+(venv) mariana@LAPTOP-A9HRJGLA:~/project/VAmPI$ schemathesis run openapi_specs/openapi3.yml --base-url=http://127.0.0.1:5000 --checks=all --hypothesis-max-examples=30 --hypothesis-seed=1
+========================================================================= Schemathesis test session starts =========================================================================
+Schema location: file:///home/mariana/project/VAmPI/openapi_specs/openapi3.yml
+Base URL: http://127.0.0.1:5000
+Specification version: Open API 3.0.1
+Random seed: 1
+Workers: 1
+Collected API operations: 14
+Collected API links: 0
+API probing: SUCCESS
+Schema analysis: SKIP
+
+GET /createdb .                                                                                                                                                               [  7%]
+GET / .                                                                                                                                                                       [ 14%]
+GET /users/v1 .                                                                                                                                                               [ 21%]
+GET /users/v1/_debug F                                                                                                                                                        [ 28%]
+POST /users/v1/register .                                                                                                                                                     [ 35%]
+POST /users/v1/login F                                                                                                                                                        [ 42%]
+GET /me F                                                                                                                                                                     [ 50%]
+GET /users/v1/{username} .                                                                                                                                                    [ 57%]
+DELETE /users/v1/{username} F                                                                                                                                                 [ 64%]
+PUT /users/v1/{username}/email F                                                                                                                                              [ 71%]
+PUT /users/v1/{username}/password F                                                                                                                                           [ 78%]
+GET /books/v1 .                                                                                                                                                               [ 85%]
+POST /books/v1 F                                                                                                                                                              [ 92%]
+GET /books/v1/{book_title} F                                                                                                                                                  [100%]
+
+===================================================================================== FAILURES =====================================================================================
+_______________________________________________________________________________ GET /users/v1/_debug _______________________________________________________________________________
+1. Test Case ID: vlYGnm
+
+- Undocumented HTTP status code
+
+    Received: 401
+    Documented: 200
+
+[401] Unauthorized:
+
+    `{ "status": "fail", "message": "Invalid token. Please log in again."}`
+
+Reproduce with: 
+
+    curl -X GET http://127.0.0.1:5000/users/v1/_debug
+
+_______________________________________________________________________________ POST /users/v1/login _______________________________________________________________________________
+1. Test Case ID: gaE9TO
+
+- Undocumented HTTP status code
+
+    Received: 429
+    Documented: 200, 400
+
+[429] Too Many Requests:
+
+    `{ "status": "fail", "message": "Too many login attempts. Please try again later."}`
+
+Reproduce with: 
+
+    curl -X POST -H 'Content-Type: application/json' -d '{"0": null}' http://127.0.0.1:5000/users/v1/login
+
+_____________________________________________________________________________________ GET /me ______________________________________________________________________________________
+1. Test Case ID: 88O1Xl
+
+- Response violates schema
+
+    401 is not of type 'string'
+
+    Schema at /properties/status:
+
+        {
+            "type": "string",
+            "example": "fail"
+        }
+
+    Value:
+
+        401
+
+- Undocumented Content-Type
+
+    Received: application/problem+json
+    Documented: application/json
+
+[401] Unauthorized:
+
+    `{
+      "detail": "Invalid authorization header",
+      "status": 401,
+      "title": "Unauthorized",
+      "type": "about:blank"
+    }`
+
+Reproduce with: 
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:5000/me
+
+___________________________________________________________________________ DELETE /users/v1/{username} ____________________________________________________________________________
+1. Test Case ID: a2teg2
+
+- Response violates schema
+
+    401 is not of type 'string'
+
+    Schema at /properties/status:
+
+        {
+            "type": "string",
+            "example": "fail",
+            "enum": [
+                "fail"
+            ]
+        }
+
+    Value:
+
+        401
+
+- Undocumented Content-Type
+
+    Received: application/problem+json
+    Documented: application/json
+
+[401] Unauthorized:
+
+    `{
+      "detail": "Invalid authorization header",
+      "status": 401,
+      "title": "Unauthorized",
+      "type": "about:blank"
+    }`
+
+Reproduce with: 
+
+    curl -X DELETE -H 'Authorization: [Filtered]' http://127.0.0.1:5000/users/v1/name1
+
+__________________________________________________________________________ PUT /users/v1/{username}/email __________________________________________________________________________
+1. Test Case ID: hTbHEa
+
+- Response violates schema
+
+    401 is not of type 'string'
+
+    Schema at /properties/status:
+
+        {
+            "type": "string",
+            "enum": [
+                "fail"
+            ],
+            "example": "fail"
+        }
+
+    Value:
+
+        401
+
+- Undocumented Content-Type
+
+    Received: application/problem+json
+    Documented: application/json
+
+[401] Unauthorized:
+
+    `{
+      "detail": "Invalid authorization header",
+      "status": 401,
+      "title": "Unauthorized",
+      "type": "about:blank"
+    }`
+
+Reproduce with: 
+
+    curl -X PUT -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"email": "mail3@mail.com"}' http://127.0.0.1:5000/users/v1/name1/email
+
+________________________________________________________________________ PUT /users/v1/{username}/password _________________________________________________________________________
+1. Test Case ID: MjJV9A
+
+- Response violates schema
+
+    401 is not of type 'string'
+
+    Schema at /properties/status:
+
+        {
+            "type": "string",
+            "enum": [
+                "fail"
+            ],
+            "example": "fail"
+        }
+
+    Value:
+
+        401
+
+- Undocumented Content-Type
+
+    Received: application/problem+json
+    Documented: application/json
+
+[401] Unauthorized:
+
+    `{
+      "detail": "Invalid authorization header",
+      "status": 401,
+      "title": "Unauthorized",
+      "type": "about:blank"
+    }`
+
+Reproduce with: 
+
+    curl -X PUT -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"password": "pass4"}' http://127.0.0.1:5000/users/v1/name1/password
+
+__________________________________________________________________________________ POST /books/v1 __________________________________________________________________________________
+1. Test Case ID: Q1LAOe
+
+- Response violates schema
+
+    401 is not of type 'string'
+
+    Schema at /properties/status:
+
+        {
+            "type": "string",
+            "enum": [
+                "fail"
+            ],
+            "example": "fail"
+        }
+
+    Value:
+
+        401
+
+- Undocumented Content-Type
+
+    Received: application/problem+json
+    Documented: application/json
+
+[401] Unauthorized:
+
+    `{
+      "detail": "Invalid authorization header",
+      "status": 401,
+      "title": "Unauthorized",
+      "type": "about:blank"
+    }`
+
+Reproduce with: 
+
+    curl -X POST -H 'Authorization: [Filtered]' -H 'Content-Type: application/json' -d '{"book_title": "book99", "secret": "pass1secret"}' http://127.0.0.1:5000/books/v1
+
+____________________________________________________________________________ GET /books/v1/{book_title} ____________________________________________________________________________
+1. Test Case ID: CmVCQX
+
+- Response violates schema
+
+    401 is not of type 'string'
+
+    Schema at /properties/status:
+
+        {
+            "type": "string",
+            "enum": [
+                "fail"
+            ],
+            "example": "fail"
+        }
+
+    Value:
+
+        401
+
+- Undocumented Content-Type
+
+    Received: application/problem+json
+    Documented: application/json
+
+[401] Unauthorized:
+
+    `{
+      "detail": "Invalid authorization header",
+      "status": 401,
+      "title": "Unauthorized",
+      "type": "about:blank"
+    }`
+
+Reproduce with: 
+
+    curl -X GET -H 'Authorization: [Filtered]' http://127.0.0.1:5000/books/v1/bookTitle77
+
+===================================================================================== SUMMARY ======================================================================================
+
+Performed checks:
+    not_a_server_error                              170 / 170 passed          PASSED 
+    status_code_conformance                         110 / 170 passed          FAILED 
+    content_type_conformance                        162 / 170 passed          FAILED 
+    response_headers_conformance                    170 / 170 passed          PASSED 
+    response_schema_conformance                     162 / 170 passed          FAILED 
+    negative_data_rejection                         170 / 170 passed          PASSED 
+    ignored_auth                                    170 / 170 passed          PASSED 
+
+WARNINGS:
+  - Most of the responses from `GET /users/v1/_debug` have a 401 status code. Did you specify proper API credentials?
+  - Most of the responses from `GET /me` have a 401 status code. Did you specify proper API credentials?
+  - Most of the responses from `DELETE /users/v1/{username}` have a 401 status code. Did you specify proper API credentials?
+  - Most of the responses from `PUT /users/v1/{username}/email` have a 401 status code. Did you specify proper API credentials?
+  - Most of the responses from `PUT /users/v1/{username}/password` have a 401 status code. Did you specify proper API credentials?
+  - Most of the responses from `POST /books/v1` have a 401 status code. Did you specify proper API credentials?
+  - Most of the responses from `GET /books/v1/{book_title}` have a 401 status code. Did you specify proper API credentials?
+
+Note: Use the 'X-Schemathesis-TestCaseId' header to correlate test case ids from failure messages with server logs for debugging.
+
+Note: To replicate these test failures, rerun with `--hypothesis-seed=1`
+
+=========================================================================== 6 passed, 8 failed in 2.55s ============================================================================
